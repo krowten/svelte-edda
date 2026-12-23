@@ -96,11 +96,23 @@ describe('multilingual build', () => {
 			{ '@type': 'WebSite', url: 'https://example.dev/poly/ru/', inLanguage: 'ru' }
 		]);
 		expect(jsonLd(await read('guide/index.html'))).toMatchObject([
-			{ '@type': 'TechArticle', headline: 'Guide', url: 'https://example.dev/poly/guide/' },
+			{
+				'@type': 'TechArticle',
+				headline: 'Guide',
+				url: 'https://example.dev/poly/guide/',
+				image: 'https://example.dev/poly/og.png',
+				author: { '@type': 'Organization', name: 'Example', url: 'https://example.com' }
+			},
 			{ '@type': 'BreadcrumbList' }
 		]);
 		// A fallback repeats the original, which already carries the description.
 		expect(jsonLd(await read('ru/guide/index.html'))).toEqual([]);
+	});
+
+	test('credits svelte-edda in the language of the page', async () => {
+		expect(await read('ru/index.html')).toMatch(
+			/data-testid="site-credit"[\s\S]*?Сделано на svelte-edda/
+		);
 	});
 
 	test('describes a page by its first paragraph when frontmatter does not', async () => {

@@ -95,7 +95,7 @@ function checkSite(config: ResolvedConfig): Diagnostic[] {
 }
 
 /**
- * `nav` and `sidebar` entries that name no page, and pages a configured sidebar leaves out.
+ * `nav`, `sidebar` and `credit` links that name no page, and pages a configured sidebar leaves out.
  * Translations mirror the default language, so only that one is checked.
  */
 export function checkNavigation(config: ResolvedConfig, site: Site): Diagnostic[] {
@@ -144,6 +144,7 @@ function untranslatedTexts(config: ResolvedConfig): Diagnostic[] {
 	};
 	visit('nav', config.nav);
 	visit('sidebar', config.sidebar ?? []);
+	if (config.credit) visit('credit', [{ link: '', ...config.credit }]);
 	return diagnostics;
 }
 

@@ -6,6 +6,7 @@ export default defineConfig({
 	site: 'https://example.dev',
 	base: '/poly/',
 	ogImage: 'og.png',
+	author: { type: 'Organization', name: 'Example', url: 'https://example.com' },
 	head: (page) => [`<meta name="fixture" content="${page.lang}|${page.slug}|${page.url}" />`],
 	locales: {
 		en: { label: 'English' },

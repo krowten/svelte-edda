@@ -9,6 +9,7 @@ export default defineConfig({
 	base: '/svelte-edda/',
 	site: 'https://krowten.github.io',
 	repository: 'https://github.com/krowten/svelte-edda',
+	author: { name: 'krowten', url: 'https://github.com/krowten' },
 	nav: [
 		{ text: 'Guide', link: 'getting-started.md' },
 		{ text: 'Reference', link: 'configuration.md' }

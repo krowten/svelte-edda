@@ -1,3 +1,5 @@
+import type { DocsConfig } from '../src/types.ts';
+
 import { afterAll, describe, expect, test } from 'bun:test';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -191,6 +193,36 @@ describe('configured navigation', () => {
 			'Hidden',
 			'Full documentation'
 		]);
+	});
+
+	test('takes the footer credit from the config, in the page language', async () => {
+		const root = await project({ 'en/index.md': '# Home\n', 'de/index.md': '# Start\n' });
+		const credits = async (credit: DocsConfig['credit']) => {
+			const config = resolveConfig(root, {
+				title: 'Lib',
+				locales: { en: { label: 'English' }, de: { label: 'Deutsch' } },
+				credit
+			});
+			const site = await scanSite(config);
+			return {
+				credits: site.locales.map((locale) => locale.credit),
+				problems: checkNavigation(config, site).map((d) => d.message.split(';')[0])
+			};
+		};
+		expect(await credits({ text: { en: 'Imprint', de: 'Impressum' }, link: 'index.md' })).toEqual({
+			credits: [
+				{ title: 'Imprint', url: '/' },
+				{ title: 'Impressum', url: '/de/' }
+			],
+			problems: []
+		});
+		expect(await credits({ text: { en: 'Us' }, link: 'gone.md' })).toEqual({
+			credits: [{ title: 'Us' }, { title: 'Us' }],
+			problems: [
+				'`credit` names gone.md, which is not a page in docs/en/',
+				'`credit` text "Us" has no "de"'
+			]
+		});
 	});
 
 	test('fills a group with every page of a folder', async () => {

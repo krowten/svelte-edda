@@ -59,8 +59,8 @@ export type SidebarItem =
 
 export type NavItem = { title: string; url: string };
 
-/** A `nav` or `sidebar` entry of the config that names no page. */
-export type MissingLink = { option: 'nav' | 'sidebar'; link: string };
+/** A `nav`, `sidebar` or `credit` link of the config that names no page. */
+export type MissingLink = { option: 'nav' | 'sidebar' | 'credit'; link: string };
 
 /** The pages of one language within a variant. */
 export type LocaleSite = {
@@ -75,6 +75,8 @@ export type LocaleSite = {
 	sidebar: SidebarItem[];
 	/** Header links from the `nav` option. */
 	nav: NavItem[];
+	/** The `credit` option; undefined when it is `false` or not set. */
+	credit?: { title: string; url?: string };
 	/** Config entries that name no page in this language. */
 	missing: MissingLink[];
 	byRelative: Map<string, Page>;
@@ -349,6 +351,13 @@ function localeSite(
 		if (!target) return [];
 		return [{ title: text(entry.text), url: typeof target === 'string' ? target : target.url }];
 	});
+	const creditLink = config.credit && config.credit.link && resolve('credit', config.credit.link);
+	const credit = config.credit
+		? {
+				title: text(config.credit.text),
+				url: typeof creditLink === 'object' ? creditLink.url : creditLink || undefined
+			}
+		: undefined;
 	const byUrl = new Map(pages.map((page) => [page.url, page]));
 	const ordered: Page[] = [];
 	const collect = (items: SidebarItem[]) => {
@@ -367,6 +376,7 @@ function localeSite(
 		ordered,
 		sidebar,
 		nav,
+		credit,
 		missing,
 		byRelative
 	};

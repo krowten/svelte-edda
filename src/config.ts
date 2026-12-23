@@ -55,6 +55,9 @@ export type ResolvedConfig = {
 	messages: MessageOverrides;
 	publicDir?: string;
 	ogImage?: string;
+	author?: DocsConfig['author'];
+	/** Undefined for the default one. */
+	credit?: DocsConfig['credit'];
 	nav: NavLink[];
 	/** Undefined when the sidebar follows the docs directory. */
 	sidebar?: SidebarEntry[];
@@ -239,6 +242,8 @@ export function resolveConfig(root: string, user: DocsConfig, configFile?: strin
 		publicDir: hasPublicDir ? publicDir : undefined,
 		ogImage:
 			user.ogImage && (isUrl(user.ogImage) ? user.ogImage : user.ogImage.replace(/^\/+/, '')),
+		author: user.author,
+		credit: user.credit,
 		nav: user.nav ?? [],
 		sidebar: user.sidebar,
 		generate: generate.map(resolveWatch),

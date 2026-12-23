@@ -92,6 +92,13 @@ export type DocsConfig = {
 	publicDir?: string;
 	/** Social preview image: a path inside `publicDir` or a URL. */
 	ogImage?: string;
+	/** Who writes the docs, for the structured data of the pages. Default type: `Person`. */
+	author?: { type?: 'Person' | 'Organization'; name: string; url?: string };
+	/**
+	 * Last line of every page, such as a copyright notice, with an optional link to a page's file or
+	 * a URL. Default: "Built with svelte-edda"; `false` removes it.
+	 */
+	credit?: false | { text: LocalizedText; link?: string };
 	/** Links in the header, beside the site title. */
 	nav?: NavLink[];
 	/**

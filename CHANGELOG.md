@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 - `width: wide` in the frontmatter of a landing page lines its content up with the header. Without
   it the column stays 1024 pixels wide.
+- Every page ends with a small "Built with svelte-edda" link. `credit: { text, link? }` in the config
+  puts a line of your own there, such as a copyright notice, and `credit: false` removes it.
+- `author` in the config names who writes the docs in the structured data of the pages, which also
+  carries `ogImage` now.
 - `llms.txt` and `llms-full.txt` start with the home page when the sidebar leaves it out, instead of
   ending with it.
 

@@ -9,6 +9,7 @@
 		home,
 		sidebar,
 		nav,
+		credit,
 		languages,
 		versions,
 		archived,
@@ -316,6 +317,18 @@
 					</nav>
 				{/if}
 			</footer>
+		{/if}
+
+		{#if credit}
+			<p data-testid="site-credit" class="{column} text-base-500 dark:text-base-400 mt-12 text-sm">
+				{#if credit.url}
+					<a href={credit.url} class="hover:text-accent-700 dark:hover:text-accent-500">
+						{credit.title}
+					</a>
+				{:else}
+					{credit.title}
+				{/if}
+			</p>
 		{/if}
 	</main>
 

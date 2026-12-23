@@ -1,3 +1,4 @@
+import type { ResolvedConfig } from './config.ts';
 import type { SidebarItem } from './pages.ts';
 
 type Crumb = { title: string; url?: string };
@@ -17,6 +18,9 @@ export type StructuredDataInput = {
 	/** Site origin, the `site` option. */
 	origin: string;
 	siteTitle: string;
+	author?: ResolvedConfig['author'];
+	/** Absolute URL of the social preview image. */
+	image?: string;
 	/** URL path of the language's home page. */
 	home: string;
 	sidebar: SidebarItem[];
@@ -37,7 +41,7 @@ export type StructuredDataInput = {
  * because every crumb but the last needs a URL.
  */
 export function structuredData(input: StructuredDataInput): object[] {
-	const { origin, siteTitle, home, sidebar, page } = input;
+	const { origin, siteTitle, author, image, home, sidebar, page } = input;
 	const website = { '@type': 'WebSite', name: siteTitle, url: origin + home };
 	if (page.isHome) {
 		return [
@@ -58,6 +62,8 @@ export function structuredData(input: StructuredDataInput): object[] {
 			url: origin + page.url,
 			inLanguage: page.lang,
 			dateModified: page.modified,
+			image,
+			author: author && { '@type': author.type ?? 'Person', name: author.name, url: author.url },
 			isPartOf: website
 		}
 	];

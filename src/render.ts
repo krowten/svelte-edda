@@ -193,6 +193,11 @@ export function createRenderer(runner: ModuleRunner, config: ResolvedConfig, mod
 		}
 	});
 
+	const creditOf = (localeSite: LocaleSite, t: Translate): LayoutProps['credit'] =>
+		config.credit === undefined
+			? { title: t('credit.label'), url: 'https://krowten.github.io/svelte-edda/' }
+			: localeSite.credit;
+
 	const clientMessages = (t: Translate) => ({
 		copy: t('code.copy'),
 		copied: t('code.copied'),
@@ -266,6 +271,7 @@ export function createRenderer(runner: ModuleRunner, config: ResolvedConfig, mod
 				home: localeSite.prefix,
 				sidebar: localeSite.sidebar,
 				nav: navLinks(localeSite, page),
+				credit: creditOf(localeSite, t),
 				languages: languageLinks(site, page),
 				versions: versionLinks(sites, site, page, t),
 				archived: archived && {
@@ -323,6 +329,8 @@ export function createRenderer(runner: ModuleRunner, config: ResolvedConfig, mod
 						? structuredData({
 								origin: config.site,
 								siteTitle: config.title,
+								author: config.author,
+								image: imageUrl(config),
 								home: localeSite.prefix,
 								sidebar: localeSite.sidebar,
 								page: {
@@ -378,6 +386,7 @@ export function createRenderer(runner: ModuleRunner, config: ResolvedConfig, mod
 				home: localeSite.prefix,
 				sidebar: localeSite.sidebar,
 				nav: localeSite.nav,
+				credit: creditOf(localeSite, t),
 				languages: [],
 				versions: [],
 				page: {
@@ -434,6 +443,13 @@ export function iconLinks(config: ResolvedConfig): string[] {
 		.map(([file, tag]) => tag.replace('%s', escape(config.base + file)));
 }
 
+/** Open Graph needs an absolute image URL; a relative one is ignored by every reader. */
+const imageUrl = (config: ResolvedConfig) =>
+	config.ogImage &&
+	(/^(https?:)?\/\//.test(config.ogImage)
+		? config.ogImage
+		: config.site && config.site + config.base + config.ogImage);
+
 const rootClass =
 	'scroll-pt-20 bg-white text-base-800 antialiased scheme-light dark:bg-base-900 dark:text-base-300 dark:scheme-dark';
 
@@ -443,12 +459,7 @@ export function renderDocument(
 	assets: DocumentAssets
 ): string {
 	const absolute = (url: string) => (config.site ? config.site + url : url);
-	// Open Graph needs an absolute image URL; a relative one is ignored by every reader.
-	const image =
-		config.ogImage &&
-		(/^(https?:)?\/\//.test(config.ogImage)
-			? config.ogImage
-			: config.site && config.site + config.base + config.ogImage);
+	const image = imageUrl(config);
 	const canonical =
 		config.site && page.url && !page.noindex ? absolute(page.canonical ?? page.url) : undefined;
 	const meta = (property: string, content: string | undefined, attribute = 'property') =>

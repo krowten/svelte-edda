@@ -15,6 +15,8 @@ export type LayoutProps = {
 	sidebar: SidebarItem[];
 	/** Header links; `current` marks the one whose sidebar section holds the page. */
 	nav: LayoutLink[];
+	/** Last line of the page; undefined when turned off. */
+	credit?: { title: string; url?: string };
 	/** Language menu; empty for monolingual docs. */
 	languages: LayoutLink[];
 	/** Version menu; empty without archived versions. */

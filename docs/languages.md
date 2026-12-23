@@ -63,7 +63,7 @@ language.
 
 ## Menus and components
 
-Names in `nav` and `sidebar` can be given per language,
+Texts in `nav`, `sidebar` and `credit` can be given per language,
 `text: { en: 'Guide', ru: 'Руководство' }`; a language without its own text uses the default
 language's, and `check` warns about it. See [the sidebar](./writing/index.md#the-sidebar).
 

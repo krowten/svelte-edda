@@ -1,11 +1,13 @@
+import type { DocsConfig } from '../src/types.ts';
+
 import { afterAll, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { build } from '../src/build.ts';
-import { loadConfig } from '../src/config.ts';
+import { loadConfig, resolveConfig } from '../src/config.ts';
 
 const outDir = await mkdtemp(join(tmpdir(), 'svelte-edda-build-'));
 afterAll(() => rm(outDir, { recursive: true, force: true }));
@@ -108,3 +110,34 @@ test('a logo takes the place of the title in the header and is named after the s
 		await rm(logoDir, { recursive: true, force: true });
 	}
 });
+
+test('the footer credits svelte-edda unless `credit` replaces or removes it', async () => {
+	const dir = await mkdtemp(join(tmpdir(), 'svelte-edda-credit-'));
+	try {
+		await mkdir(join(dir, 'docs'));
+		await writeFile(join(dir, 'docs', 'index.md'), '---\nlayout: landing\n---\n\n# Home\n');
+		await writeFile(join(dir, 'docs', 'page.md'), '# Page\n');
+		const credits = async (credit: DocsConfig['credit']) => {
+			await build(resolveConfig(dir, { title: 'Lib', credit }));
+			const pages = ['index.html', join('page', 'index.html'), '404.html'];
+			const found = await Promise.all(
+				pages.map(async (page) =>
+					(await readFile(join(dir, 'dist', page), 'utf8'))
+						.match(/<p[^>]*data-testid="site-credit"[^>]*>([\s\S]*?)<\/p>/)?.[1]
+						?.replace(/<!--.*?-->| class="[^"]*"/g, '')
+						.trim()
+				)
+			);
+			// The same on a landing page, a docs page and the 404 page.
+			expect(new Set(found).size).toBe(1);
+			return found[0];
+		};
+		expect(await credits(undefined)).toMatch(
+			/^<a href="https:\/\/krowten\.github\.io\/svelte-edda\/">\s*Built with svelte-edda\s*<\/a>$/
+		);
+		expect(await credits({ text: '© Example Ltd' })).toBe('© Example Ltd');
+		expect(await credits(false)).toBeUndefined();
+	} finally {
+		await rm(dir, { recursive: true, force: true });
+	}
+}, 60_000);

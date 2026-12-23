@@ -38,6 +38,8 @@ export default defineConfig({
 | `versions`      | `VersionConfig[]`                |                    | Archived versions from git tags, see [Versions](./versions.md).                                           |
 | `publicDir`     | `string`                         | `'public'`         | Files copied to the site root as they are.                                                                |
 | `ogImage`       | `string`                         |                    | Social preview image: a file in `publicDir` or a URL.                                                     |
+| `author`        | `{ name, url?, type? }`          |                    | Who writes the docs, for [search engines](#static-files-and-search-engines).                              |
+| `credit`        | `false \| { text, link? }`       | svelte-edda        | Last line of every page, see [below](#footer-credit).                                                     |
 | `nav`           | `NavLink[]`                      |                    | Header links, see [The sidebar](./writing/index.md#the-sidebar).                                          |
 | `sidebar`       | `SidebarEntry[]`                 | the docs directory | Pages of the sidebar in order, see [The sidebar](./writing/index.md#the-sidebar).                         |
 | `generate`      | `Generator[]`                    | `[]`               | Tools that write pages, see [Generated pages](./generated-pages.md).                                      |
@@ -56,11 +58,17 @@ rest, so it comes with `site`:
 
 - a canonical URL, and `og:url` and `ogImage` as absolute URLs;
 - structured data (JSON-LD): `WebSite` on home pages, `TechArticle` with the date of the last
-  commit and a `BreadcrumbList` built from the sidebar on the others;
+  commit, `ogImage` and `author`, and a `BreadcrumbList` built from the sidebar on the others;
 - `sitemap.xml` with the date of each page's last commit;
 - `robots.txt` pointing at the sitemap, unless `publicDir` has its own. Crawlers read it only at
   the root of a host, so a site under a `base` path gets none: submit its sitemap in the search
   engines' consoles instead.
+
+`author` is a person unless `type` says otherwise:
+
+```ts
+author: { type: 'Organization', name: 'Example Ltd', url: 'https://example.com' }
+```
 
 `svelte-edda check` warns when `site` is missing. Pages show the date of their last commit at the
 bottom too; in CI, fetch the history (`fetch-depth: 0`), or every page gets the date of the latest
@@ -104,6 +112,22 @@ export default defineConfig({
 | `slug`         | Path without base and language: `''` for the home page, `guide/install`, `404`. |
 | `lastModified` | Date of the page's last commit, `YYYY-MM-DD`.                                   |
 | `version`      | Label of the archived version the page belongs to.                              |
+
+## Footer credit
+
+Every page, landing pages included, ends with a small "Built with svelte-edda" link in the language
+of the page. Put a line of your own there with `credit`, or remove it with `credit: false`:
+
+```ts
+export default defineConfig({
+	title: 'My library',
+	credit: { text: '© 2026 Example Ltd', link: 'https://example.com' }
+});
+```
+
+`link` is optional: a page's file, as in `nav`, or a URL. In translated docs `text` can be given per
+language, `{ en: 'Legal notice', de: 'Impressum' }`. The text is shown as it is, without Markdown or
+HTML.
 
 ## Generated files
 
