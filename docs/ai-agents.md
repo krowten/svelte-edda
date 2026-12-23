@@ -13,7 +13,10 @@ Agents read Markdown better than HTML, so the site serves both.
   "View as Markdown" link.
 - **`llms.txt`**: an index of all pages with their descriptions, following
   [llmstxt.org](https://llmstxt.org).
-- **`llms-full.txt`**: the whole documentation in one file, in sidebar order.
+- **`llms-full.txt`**: the whole documentation in one file.
+
+Both list the pages in sidebar order, then the ones the sidebar leaves out; a home page it leaves
+out comes first.
 
 Because pages are plain Markdown, tools that index repositories directly, such as
 [Context7](https://context7.com), read the same text as the site. Context7 indexes English text

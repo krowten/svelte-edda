@@ -372,10 +372,18 @@ function localeSite(
 	};
 }
 
-/** Every page of a language: the sidebar's reading order, then the pages it leaves out. */
+/**
+ * Every page of a language: the sidebar's reading order, then the pages it leaves out. A home page
+ * it leaves out, usually a landing page, still opens the docs.
+ */
 export function readingOrder(site: LocaleSite): Page[] {
 	const listed = new Set(site.ordered);
-	return [...site.ordered, ...site.pages.filter((page) => !listed.has(page))];
+	const rest = site.pages.filter((page) => !listed.has(page));
+	return [
+		...rest.filter((page) => page.slug === ''),
+		...site.ordered,
+		...rest.filter((page) => page.slug !== '')
+	];
 }
 
 export async function scanSite(

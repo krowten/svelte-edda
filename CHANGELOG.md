@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 - `width: wide` in the frontmatter of a landing page lines its content up with the header. Without
   it the column stays 1024 pixels wide.
+- `llms.txt` and `llms-full.txt` start with the home page when the sidebar leaves it out, instead of
+  ending with it.
 
 ## 0.2.0 - 2026-11-26
 

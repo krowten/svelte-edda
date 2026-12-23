@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { BuildError, build } from '../src/build.ts';
 import { check, checkNavigation } from '../src/check.ts';
 import { resolveConfig } from '../src/config.ts';
+import { llmsTxt } from '../src/llms.ts';
 import { scanSite } from '../src/pages.ts';
 
 const roots: string[] = [];
@@ -174,6 +175,22 @@ describe('configured navigation', () => {
 		const site = await scanSite(resolveConfig(root, { title: 'Lib' }));
 		expect(site.locales[0]!.sidebar.map((item) => item.title)).toEqual(['Home', 'Shown']);
 		expect(site.byUrl.has('/hidden/')).toBe(true);
+	});
+
+	test('puts a home page left out of the sidebar first in llms.txt', async () => {
+		const root = await project({
+			'index.md': '---\nsidebar: false\n---\n\n# Home\n',
+			'guide.md': '# Guide\n',
+			'hidden.md': '---\nsidebar: false\n---\n\n# Hidden\n'
+		});
+		const config = resolveConfig(root, { title: 'Lib', sidebar: ['guide.md'] });
+		const llms = await llmsTxt(config, await scanSite(config));
+		expect(llms.match(/(?<=^- \[)[^\]]+/gm)).toEqual([
+			'Home',
+			'Guide',
+			'Hidden',
+			'Full documentation'
+		]);
 	});
 
 	test('fills a group with every page of a folder', async () => {
