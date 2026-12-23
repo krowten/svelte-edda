@@ -13,7 +13,7 @@ afterAll(() => rm(outDir, { recursive: true, force: true }));
 test('builds a static site with islands, Markdown copies, llms files and a search index', async () => {
 	const config = { ...(await loadConfig(join(import.meta.dir, 'fixtures', 'basic'))), outDir };
 	const result = await build(config);
-	expect(result.pages).toBe(6);
+	expect(result.pages).toBe(7);
 
 	const install = await readFile(join(outDir, 'guide', 'install', 'index.html'), 'utf8');
 	expect(install).toContain('<docs-island data-name="tabs"');

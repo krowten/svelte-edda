@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [SemVer](https://semver.org) once the package leaves 0.x.
 
+## Unreleased
+
+- `width: wide` in the frontmatter of a landing page lines its content up with the header. Without
+  it the column stays 1024 pixels wide.
+
 ## 0.2.0 - 2026-11-26
 
 - **Breaking:** a `logo` takes the place of the title in the header instead of standing beside it,

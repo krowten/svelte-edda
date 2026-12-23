@@ -201,6 +201,25 @@ test('a landing page keeps the sidebar behind the menu button', async ({ page })
 	await expect(page.getByRole('button', { name: 'Open navigation' })).toBeHidden();
 });
 
+test('a wide landing page lines up with the header', async ({ page }) => {
+	await page.goto(`${basic}wide/`);
+	for (const width of [1920, 1400, 1100, 700]) {
+		await page.setViewportSize({ width, height: 900 });
+		const content = (await page.getByTestId('page-content').boundingBox())!;
+		const right = (await page.getByTestId('theme-toggle').boundingBox())!;
+		expect(content.x + content.width).toBeCloseTo(right.x + right.width, 0);
+		// Narrower than `lg` the menu button stands left of the site's name.
+		if (width < 1024) continue;
+		const left = (await page.getByRole('button', { name: 'Open navigation' }).boundingBox())!;
+		expect(content.x).toBeCloseTo(left.x, 0);
+	}
+
+	// Without `width` the column stays narrower than the header.
+	await page.setViewportSize({ width: 1920, height: 900 });
+	await page.goto(`${basic}landing/`);
+	expect((await page.getByTestId('page-content').boundingBox())!.width).toBe(1024);
+});
+
 test('header links sit in the header on wide screens and in the menu on phones', async ({
 	page
 }) => {

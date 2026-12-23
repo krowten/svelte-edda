@@ -42,6 +42,8 @@ export type Page = {
 	editUrl?: string;
 	/** `landing` drops the sidebar and the table of contents; frontmatter `layout`. */
 	layout: 'docs' | 'landing';
+	/** A landing page as wide as the header: frontmatter `width: wide`. */
+	wide: boolean;
 	order: number;
 	/** `index.md` or `README.md`: the page of its folder. */
 	isIndex: boolean;
@@ -127,6 +129,24 @@ function frontmatterOf(config: ResolvedConfig, file: string, source: string) {
 	}
 }
 
+/** Only landing pages have a `width`: the text of the others keeps to the reading width. */
+function isWide(
+	config: ResolvedConfig,
+	file: string,
+	source: string,
+	{ layout, width }: Record<string, unknown>
+): boolean {
+	if (layout !== 'landing' || width === undefined) return false;
+	if (width === 'wide') return true;
+	const line = source.split('\n').findIndex((text) => /^width\s*:/.test(text));
+	throw new ScanError({
+		file: toPosix(relative(config.root, file)),
+		line: line < 0 ? undefined : line + 1,
+		message: `Unknown \`width\` ${JSON.stringify(width)}: write \`width: wide\` for a landing page as wide as the header, or leave it out`,
+		severity: 'error'
+	});
+}
+
 /** The first `# Heading` outside code fences. */
 export function firstHeading(body: string): string | undefined {
 	let fence: string | undefined;
@@ -198,7 +218,8 @@ async function readPages(
 	const bySlug = new Map<string, Page>();
 	for (const path of (await listFiles(root)).filter((file) => file.endsWith('.md'))) {
 		const file = join(root, path);
-		const { data, body } = frontmatterOf(config, file, await readFile(file, 'utf8'));
+		const source = await readFile(file, 'utf8');
+		const { data, body } = frontmatterOf(config, file, source);
 		const segments = path.slice(0, -'.md'.length).split('/');
 		const name = stripOrder(segments.at(-1)!).toLowerCase();
 		const isIndex = INDEX_NAMES.has(name);
@@ -244,6 +265,7 @@ async function readPages(
 						? title
 						: `${title} | ${config.title}`,
 			layout: data.layout === 'landing' ? 'landing' : 'docs',
+			wide: isWide(config, file, source, data),
 			description: typeof data.description === 'string' ? data.description : undefined,
 			editUrl: typeof data.editUrl === 'string' ? data.editUrl : undefined,
 			order: typeof data.order === 'number' ? data.order : orderOf(owner ?? ''),

@@ -26,6 +26,8 @@ export type LayoutProps = {
 	page: {
 		url: string;
 		layout: 'docs' | 'landing';
+		/** A landing page as wide as the header. */
+		wide?: boolean;
 		/** Shown as the heading when the page's Markdown has none of its own. */
 		title?: string;
 		html: string;

@@ -50,6 +50,7 @@ describe('scanSite', () => {
 			'/fixture/guide/concepts/',
 			'/fixture/guide/install/',
 			'/fixture/landing/',
+			'/fixture/wide/',
 			'/fixture/blocks/'
 		]);
 		expect(site.byUrl.get('/fixture/guide/concepts/')?.title).toBe('Core concepts');

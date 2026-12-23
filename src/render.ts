@@ -279,6 +279,7 @@ export function createRenderer(runner: ModuleRunner, config: ResolvedConfig, mod
 				page: {
 					url: page.url,
 					layout: page.layout,
+					wide: page.wide,
 					title: markdown.titled ? undefined : page.title,
 					html: markdown.html,
 					headings: markdown.headings,

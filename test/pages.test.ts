@@ -240,6 +240,17 @@ describe('mistakes that check and build report alike', () => {
 		expect(await failure(config)).toEqual([diagnostic!]);
 	});
 
+	test('an unknown `width` of a landing page, with file and line', async () => {
+		const root = await project({
+			'index.md': '---\nlayout: landing\nwidth: full\n---\n\n# Home\n'
+		});
+		const config = resolveConfig(root, { title: 'Lib' });
+		const [diagnostic] = await check(config);
+		expect(diagnostic).toMatchObject({ file: 'docs/index.md', line: 3, severity: 'error' });
+		expect(diagnostic!.message).toContain('`width: wide`');
+		expect(await failure(config)).toEqual([diagnostic!]);
+	});
+
 	test('a file outside the language folders', async () => {
 		const root = await project({ 'en/index.md': '# Home\n', 'stray.md': '# Stray\n' });
 		const config = resolveConfig(root, { title: 'Lib', locales: { en: { label: 'English' } } });

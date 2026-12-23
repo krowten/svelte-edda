@@ -59,7 +59,7 @@ export function guide(config: ResolvedConfig): string {
 			fallback
 				? `- A \`text\` in \`nav\` or \`sidebar\` can be one per language: \`{ ${config.locales.map((locale) => `${locale.key}: '…'`).join(', ')} }\`; \`check\` warns about a missing one.`
 				: '',
-			'- The first `# Heading` is the page title. Frontmatter is optional: `title` (browser title), `sidebar` (name in the sidebar, or `false` to leave the page out), `description` (search snippet; the first paragraph when missing), `order`, `slug` (URL path), `layout: landing` (full width, no sidebar), `editUrl` (where "Edit this page" leads).',
+			'- The first `# Heading` is the page title. Frontmatter is optional: `title` (browser title), `sidebar` (name in the sidebar, or `false` to leave the page out), `description` (search snippet; the first paragraph when missing), `order`, `slug` (URL path), `layout: landing` (no sidebar; add `width: wide` to make it as wide as the header), `editUrl` (where "Edit this page" leads).',
 			...config.generate.map(
 				(generator) =>
 					`- \`${toPosix(relative(config.root, generator.dir))}/\` is generated, never edit it: ${generator.description} ${generator.commit ? '`svelte-edda check` reports a page that differs from what the generator writes; run `svelte-edda generate` after changing the source and commit the result.' : 'It is not committed and is written again by every `dev`, `build` and `check`.'}`

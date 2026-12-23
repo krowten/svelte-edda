@@ -18,8 +18,9 @@
 	}: LayoutProps = $props();
 
 	const landing = $derived(page.layout === 'landing');
-	// Text and footer share one column: the reading width, or a wider centred one on a landing page.
-	const column = $derived(landing ? 'mx-auto max-w-5xl' : 'max-w-3xl');
+	// Text and footer share one column: the reading width, or a wider centred one on a landing page,
+	// which `width: wide` lines up with the header.
+	const column = $derived(page.wide ? 'max-w-none' : landing ? 'mx-auto max-w-5xl' : 'max-w-3xl');
 
 	const navLink = (link: LayoutProps['nav'][number]) =>
 		link.current
@@ -216,7 +217,7 @@
 	<main
 		id="content"
 		data-layout={page.layout}
-		class="min-w-0 flex-1 px-4 pt-15 pb-20 sm:px-8 md:pt-20 lg:px-12"
+		class="min-w-0 flex-1 px-4 pt-15 pb-20 sm:px-8 md:pt-20 {page.wide ? '' : 'lg:px-12'}"
 	>
 		{#if archived}
 			<p

@@ -110,6 +110,7 @@ description: Shown in search engines and in llms.txt.
 | `order`       | Position in the sidebar.                                          | The file's `10-` prefix.  |
 | `slug`        | The page's URL path, e.g. `streams` for `/streams/`.              | The file's path.          |
 | `layout`      | `landing` for a [landing page](#landing-pages).                   | The docs layout.          |
+| `width`       | `wide` for a landing page as wide as the header.                  | 1024 pixels, centred.     |
 | `editUrl`     | Where "Edit this page" leads.                                     | The file in `repository`. |
 
 A page without `description` is described in search results and social cards by its first
@@ -131,7 +132,7 @@ when a file moves. In translated docs, give every translation of the page the sa
 
 ## Landing pages
 
-`layout: landing` gives a page the full width: no sidebar, no table of contents and no heading
+`layout: landing` leaves only the content on a page: no sidebar, no table of contents and no heading
 added for it, and none of the edit link, date and previous/next links at the bottom. The header
 links from `nav` lead into the docs; without them, the sidebar stays one click away behind the
 menu button. Use it for a
@@ -168,6 +169,19 @@ Labels and errors are wired up.
 ```
 
 On GitHub the same file reads as a title, a sentence, a link and a few bold lines with text.
+
+The content is a centred column of up to 1024 pixels, narrower than the header on a large screen.
+Add `width: wide` to line its edges up with the header's, up to 1472 pixels:
+
+```md
+---
+layout: landing
+width: wide
+---
+```
+
+Plain paragraphs get as long as the column, so a wide page suits a hero with something beside its
+text, cards and components of your own rather than prose.
 
 ## Links and images
 
